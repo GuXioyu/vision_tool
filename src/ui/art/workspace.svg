@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fafcfe"/>
+      <stop offset="0.58" stop-color="#edf4fa"/>
+      <stop offset="1" stop-color="#e4edf5"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#c0dcf0" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#c0dcf0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h1600v1000H0z"/>
+  <ellipse cx="1450" cy="825" rx="690" ry="560" fill="url(#glow)"/>
+  <g fill="none" stroke="#6b9abc" stroke-opacity=".16" stroke-width="1.6">
+    <path d="M850 1000l750-750M939 1000l661-661M1028 1000l572-572M1117 1000l483-483M1206 1000l394-394M1295 1000l305-305"/>
+    <ellipse cx="1480" cy="825" rx="235" ry="235"/>
+    <ellipse cx="1480" cy="825" rx="180" ry="180"/>
+    <path d="M1480 565v520M1220 825h520"/>
+  </g>
+  <g fill="#78a2c0" fill-opacity=".27">
+    <circle cx="1480" cy="825" r="4"/><circle cx="1480" cy="645" r="4"/>
+    <circle cx="1300" cy="825" r="4"/><circle cx="1245" cy="825" r="3"/>
+  </g>
+</svg>
