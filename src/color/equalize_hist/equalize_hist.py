@@ -19,6 +19,13 @@ def main():
     request = json.load(sys.stdin)
     src = decode_image(request["src"])
     destination = decode_image(request["destination_image"]) if request.get("destination_image") else None
+    if src is not None and src.ndim == 3 and destination is None:
+        if src.shape[2] == 3:
+            src = cv2.cvtColor(src, cv2.COLOR_BGR2GRAY)
+        elif src.shape[2] == 4:
+            src = cv2.cvtColor(src, cv2.COLOR_BGRA2GRAY)
+        if src.dtype != np.uint8:
+            src = cv2.normalize(src, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
     result = equalize_hist(src, dst=destination)
     encoded, encoded_image = cv2.imencode(".png", result)
     if not encoded:

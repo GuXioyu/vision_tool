@@ -5,7 +5,7 @@
 #include <QImage>
 #include <QJsonObject>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 #include <array>
 
@@ -68,7 +68,7 @@ private:
     QImage markerImage_;
     QJsonObject markers_;
     std::array<std::shared_ptr<QtNodes::NodeData>, 5> outputs_;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QByteArray pendingRequest_;
     QByteArray runningRequest_;
     bool superseded_ = false;

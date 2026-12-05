@@ -78,12 +78,12 @@ HistogramTrackingNode::HistogramTrackingNode(Operation operation) : operation_(o
     }
     propertyWidget_->hide();
 
-    connect(&process_, &QProcess::started, this, [this] {
+    connect(&process_, &PythonWorkerProcess::started, this, [this] {
         process_.write(runningRequest_);
         process_.closeWriteChannel();
     });
-    connect(&process_, &QProcess::finished, this, &HistogramTrackingNode::processFinished);
-    connect(&process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+    connect(&process_, &PythonWorkerProcess::finished, this, &HistogramTrackingNode::processFinished);
+    connect(&process_, &PythonWorkerProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) {
             status_->setText(QStringLiteral("无法启动配置的 Python 解释器"));
         }

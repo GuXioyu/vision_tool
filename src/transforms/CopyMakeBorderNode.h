@@ -4,7 +4,7 @@
 
 #include <QImage>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 class QCheckBox;
 class QComboBox;
@@ -59,7 +59,7 @@ private:
     QSpinBox *valueGreen_ = nullptr;
     QSpinBox *valueRed_ = nullptr;
     QSpinBox *valueAlpha_ = nullptr;
-    QProcess *process_ = nullptr;
+    PythonWorkerProcess *process_ = nullptr;
     QImage inputImage_;
     QImage destinationImage_;
     QImage outputImage_;

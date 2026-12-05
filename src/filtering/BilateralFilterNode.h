@@ -4,7 +4,7 @@
 
 #include <QImage>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 class QLabel;
 class QPushButton;
@@ -51,7 +51,7 @@ private:
     QSpinBox *diameter_ = nullptr;
     QDoubleSpinBox *sigmaColor_ = nullptr;
     QDoubleSpinBox *sigmaSpace_ = nullptr;
-    QProcess *process_ = nullptr;
+    PythonWorkerProcess *process_ = nullptr;
     QImage inputImage_;
     QImage outputImage_;
     QByteArray pendingRequest_;

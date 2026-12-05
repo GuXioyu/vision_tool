@@ -24,15 +24,15 @@ BoxPointsNode::BoxPointsNode()
     layout->setContentsMargins(8, 8, 8, 8);
     layout->addWidget(status_);
 
-    QObject::connect(&process_, &QProcess::started, this, [this] {
+    QObject::connect(&process_, &PythonWorkerProcess::started, this, [this] {
         process_.write(runningRequest_);
         process_.closeWriteChannel();
     });
     QObject::connect(&process_,
-                     &QProcess::finished,
+                     &PythonWorkerProcess::finished,
                      this,
                      &BoxPointsNode::processFinished);
-    QObject::connect(&process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+    QObject::connect(&process_, &PythonWorkerProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) {
             status_->setText(QStringLiteral("无法启动配置的 Python 解释器"));
         }

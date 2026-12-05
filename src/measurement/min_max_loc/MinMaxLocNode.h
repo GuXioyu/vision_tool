@@ -4,7 +4,7 @@
 
 #include <QImage>
 #include <QPointF>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 class QLabel;
 class QWidget;
@@ -36,7 +36,7 @@ private:
 
     QWidget *widget_ = nullptr;
     QLabel *status_ = nullptr;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QImage srcImage_;
     QImage maskImage_;
     double minValue_ = 0.0;

@@ -113,7 +113,7 @@ private:
 
     void sendConnectionDeletion(ConnectionId const connectionId);
 
-private Q_SLOTS:
+protected Q_SLOTS:
     /**
      * Fuction is called in three cases:
      *
@@ -126,6 +126,7 @@ private Q_SLOTS:
      */
     void onOutPortDataUpdated(NodeId const nodeId, PortIndex const portIndex);
 
+private Q_SLOTS:
     /// Function is called after detaching a connection.
     void propagateEmptyDataTo(NodeId const nodeId, PortIndex const portIndex);
 

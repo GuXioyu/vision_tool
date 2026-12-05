@@ -22,7 +22,7 @@ MeanBlurNode::MeanBlurNode()
     widget_ = new QWidget();
     preview_ = new QLabel(QStringLiteral("等待图像"));
     status_ = new QLabel(QStringLiteral("等待图像"));
-    process_ = new QProcess(this);
+    process_ = new PythonWorkerProcess(this);
 
     preview_->setAlignment(Qt::AlignCenter);
     preview_->setMinimumSize(240, 160);
@@ -53,15 +53,15 @@ MeanBlurNode::MeanBlurNode()
     };
     QObject::connect(kernelWidth_, qOverload<int>(&QSpinBox::valueChanged), widget_, parameterChanged);
     QObject::connect(kernelHeight_, qOverload<int>(&QSpinBox::valueChanged), widget_, parameterChanged);
-    QObject::connect(process_, &QProcess::started, this, [this] {
+    QObject::connect(process_, &PythonWorkerProcess::started, this, [this] {
         process_->write(runningRequest_);
         process_->closeWriteChannel();
     });
     QObject::connect(process_,
-                     qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
+                     &PythonWorkerProcess::finished,
                      this,
                      &MeanBlurNode::processFinished);
-    QObject::connect(process_, &QProcess::errorOccurred, this, &MeanBlurNode::processError);
+    QObject::connect(process_, &PythonWorkerProcess::errorOccurred, this, &MeanBlurNode::processError);
 }
 
 MeanBlurNode::~MeanBlurNode()
@@ -226,7 +226,7 @@ void MeanBlurNode::processFinished(int exitCode, QProcess::ExitStatus exitStatus
         return;
     }
     if (exitStatus != QProcess::NormalExit || exitCode != 0) {
-        setStatus(QStringLiteral("均值滤波失败：%1").arg(QString::fromLocal8Bit(error)));
+        setStatus(QStringLiteral("均值滤波失败：%1").arg(QString::fromUtf8(error)));
         invalidateOutput();
         return;
     }

@@ -23,7 +23,7 @@ BilateralFilterNode::BilateralFilterNode()
     widget_ = new QWidget();
     preview_ = new QLabel(QStringLiteral("等待图像"));
     status_ = new QLabel(QStringLiteral("等待图像"));
-    process_ = new QProcess(this);
+    process_ = new PythonWorkerProcess(this);
 
     preview_->setAlignment(Qt::AlignCenter);
     preview_->setMinimumSize(240, 160);
@@ -68,15 +68,15 @@ BilateralFilterNode::BilateralFilterNode()
                      qOverload<double>(&QDoubleSpinBox::valueChanged),
                      widget_,
                      [this](double) { requestProcessing(); });
-    QObject::connect(process_, &QProcess::started, this, [this] {
+    QObject::connect(process_, &PythonWorkerProcess::started, this, [this] {
         process_->write(runningRequest_);
         process_->closeWriteChannel();
     });
     QObject::connect(process_,
-                     qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
+                     &PythonWorkerProcess::finished,
                      this,
                      &BilateralFilterNode::processFinished);
-    QObject::connect(process_, &QProcess::errorOccurred, this, &BilateralFilterNode::processError);
+    QObject::connect(process_, &PythonWorkerProcess::errorOccurred, this, &BilateralFilterNode::processError);
 }
 
 BilateralFilterNode::~BilateralFilterNode()
@@ -242,7 +242,7 @@ void BilateralFilterNode::processFinished(int exitCode, QProcess::ExitStatus exi
         return;
     }
     if (exitStatus != QProcess::NormalExit || exitCode != 0) {
-        setStatus(QStringLiteral("双边滤波失败：%1").arg(QString::fromLocal8Bit(error)));
+        setStatus(QStringLiteral("双边滤波失败：%1").arg(QString::fromUtf8(error)));
         invalidateOutput();
         return;
     }

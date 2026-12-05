@@ -4,7 +4,7 @@
 
 #include <QImage>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 #include <array>
 
@@ -43,7 +43,7 @@ private:
     QLabel *preview_ = nullptr;
     QLabel *status_ = nullptr;
     std::array<QLineEdit *, 2> bounds_;
-    QProcess process_;
+    PythonWorkerProcess process_;
     std::array<QImage, 2> inputImages_;
     QImage outputImage_;
     QByteArray pendingRequest_;

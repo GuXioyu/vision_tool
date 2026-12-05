@@ -27,7 +27,15 @@ def decode_image(encoded_image):
 def main():
     request = json.load(sys.stdin)
     image = decode_image(request["image"])
+    if image is not None and image.ndim == 3:
+        image = cv2.cvtColor(image, cv2.COLOR_BGRA2GRAY if image.shape[2] == 4 else cv2.COLOR_BGR2GRAY)
+    if image is not None and image.dtype not in (np.uint8, np.float32):
+        image = cv2.normalize(image, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
     mask = decode_image(request["mask"]) if request.get("mask") else None
+    if mask is not None and mask.ndim == 3:
+        mask = cv2.cvtColor(mask, cv2.COLOR_BGRA2GRAY if mask.shape[2] == 4 else cv2.COLOR_BGR2GRAY)
+    if mask is not None and mask.dtype != np.uint8:
+        mask = (mask > 0).astype(np.uint8) * 255
     corners = good_features_to_track(
         image,
         request["max_corners"],

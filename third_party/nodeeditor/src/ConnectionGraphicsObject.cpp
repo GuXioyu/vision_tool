@@ -258,8 +258,18 @@ void ConnectionGraphicsObject::mouseReleaseEvent(QGraphicsSceneMouseEvent *event
 
     // If connection attempt was unsuccessful
     if (!wasConnected) {
+        const bool wasDraft = _connectionState.requiresPort();
+        const ConnectionId droppedId = _connectionId;
+        const QPointF scenePos = event->scenePos();
+        const QPoint screenPos = event->screenPos();
+        BasicGraphicsScene *scenePtr = nodeScene();
         // Resulting unique_ptr is not used and automatically deleted.
-        nodeScene()->resetDraftConnection();
+        if (scenePtr) {
+            scenePtr->resetDraftConnection();
+        }
+        if (wasDraft && scenePtr) {
+            Q_EMIT scenePtr->draftConnectionDropped(droppedId, scenePos, screenPos);
+        }
     }
 }
 

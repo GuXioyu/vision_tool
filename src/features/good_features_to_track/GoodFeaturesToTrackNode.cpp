@@ -33,16 +33,16 @@ GoodFeaturesToTrackNode::GoodFeaturesToTrackNode()
     propertyWidget_ = new QWidget(widget_);
     auto *parameters = new QFormLayout(propertyWidget_);
     maxCorners_ = new QSpinBox(propertyWidget_);
-    maxCorners_->setRange(std::numeric_limits<int>::min(), std::numeric_limits<int>::max());
+    maxCorners_->setRange(0, 100000);
     maxCorners_->setValue(100);
     qualityLevel_ = new QDoubleSpinBox(propertyWidget_);
-    qualityLevel_->setRange(0.000001, 1.0);
-    qualityLevel_->setDecimals(6);
+    qualityLevel_->setRange(0.0001, 1.0);
+    qualityLevel_->setDecimals(4);
     qualityLevel_->setSingleStep(0.01);
     qualityLevel_->setValue(0.01);
     minDistance_ = new QDoubleSpinBox(propertyWidget_);
-    minDistance_->setRange(0.0, std::numeric_limits<double>::max());
-    minDistance_->setDecimals(std::numeric_limits<double>::digits10);
+    minDistance_->setRange(0.0, 10000.0);
+    minDistance_->setDecimals(2);
     minDistance_->setSingleStep(1.0);
     minDistance_->setValue(10.0);
     parameters->addRow(QStringLiteral("maxCorners（最多角点数）"), maxCorners_);
@@ -61,15 +61,15 @@ GoodFeaturesToTrackNode::GoodFeaturesToTrackNode()
                      qOverload<double>(&QDoubleSpinBox::valueChanged),
                      this,
                      [this] { requestProcessing(); });
-    QObject::connect(&process_, &QProcess::started, this, [this] {
+    QObject::connect(&process_, &PythonWorkerProcess::started, this, [this] {
         process_.write(runningRequest_);
         process_.closeWriteChannel();
     });
     QObject::connect(&process_,
-                     &QProcess::finished,
+                     &PythonWorkerProcess::finished,
                      this,
                      &GoodFeaturesToTrackNode::processFinished);
-    QObject::connect(&process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+    QObject::connect(&process_, &PythonWorkerProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) {
             status_->setText(QStringLiteral("无法启动配置的 Python 解释器"));
         }

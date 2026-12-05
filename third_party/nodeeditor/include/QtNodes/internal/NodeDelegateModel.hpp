@@ -141,6 +141,12 @@ public:
      */
     virtual QWidget *embeddedWidget() = 0;
 
+    /// Optional separate property panel shown in preview/inspector drawer.
+    virtual QWidget *propertyWidget() { return nullptr; }
+
+    /// Re-attaches propertyWidget back to node ownership when inspector closes.
+    virtual void restorePropertyWidget() {}
+
     virtual bool resizable() const { return false; }
 
     bool frozen() const { return _frozen; }

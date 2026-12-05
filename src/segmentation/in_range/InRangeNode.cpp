@@ -24,7 +24,7 @@ InRangeNode::InRangeNode()
     preview_ = new QLabel(QStringLiteral("等待图像"), widget_);
     preview_->setAlignment(Qt::AlignCenter);
     preview_->setFixedSize(240, 160);
-    preview_->setStyleSheet(QStringLiteral("QLabel { background:#172027; color:#d9e0e4; }"));
+    preview_->setStyleSheet(QStringLiteral("QLabel { background:#F2F4F8; color:#6E7482; border: 1px solid rgba(15,23,42,18); border-radius:8px; }"));
     status_ = new QLabel(QStringLiteral("连接 src 图像"), widget_);
     status_->setWordWrap(true);
     auto *layout = new QVBoxLayout(widget_);
@@ -47,12 +47,12 @@ InRangeNode::InRangeNode()
             requestProcessing();
         });
     }
-    QObject::connect(&process_, &QProcess::started, this, [this] {
+    QObject::connect(&process_, &PythonWorkerProcess::started, this, [this] {
         process_.write(runningRequest_);
         process_.closeWriteChannel();
     });
-    QObject::connect(&process_, &QProcess::finished, this, &InRangeNode::processFinished);
-    QObject::connect(&process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+    QObject::connect(&process_, &PythonWorkerProcess::finished, this, &InRangeNode::processFinished);
+    QObject::connect(&process_, &PythonWorkerProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) {
             status_->setText(QStringLiteral("无法启动配置的 Python 解释器"));
         }

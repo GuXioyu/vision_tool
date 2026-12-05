@@ -5,7 +5,7 @@
 #include <QColor>
 #include <QImage>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 class QLabel;
 class QPushButton;
@@ -49,7 +49,7 @@ private:
     QSpinBox *thickness_ = nullptr;
     QPushButton *colorButton_ = nullptr;
     QColor color_ = Qt::green;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QImage inputImage_;
     QImage outputImage_;
     QByteArray pendingRequest_;

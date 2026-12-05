@@ -73,14 +73,23 @@ inline QList<QWidget *> controls(QtNodes::NodeDelegateModel *model)
         || dynamic_cast<PictureNode *>(model) || dynamic_cast<VideoNode *>(model)) {
         return {};
     }
+    QList<QWidget *> result;
     auto *widget = model->embeddedWidget();
-    return widget ? widget->findChildren<QWidget *>() : QList<QWidget *>{};
+    if (widget) {
+        result = widget->findChildren<QWidget *>();
+    }
+    if (QWidget *prop = model->propertyWidget();
+        prop && prop != widget && (!widget || !widget->isAncestorOf(prop))) {
+        result.append(prop->findChildren<QWidget *>());
+    }
+    return result;
 }
 
-inline QJsonObject controlState(QtNodes::NodeDelegateModel *model)
+inline QJsonObject controlStateFromList(const QList<QWidget *> &widgetList,
+                                          QtNodes::NodeDelegateModel *model = nullptr)
 {
     QMap<QString, QJsonArray> values;
-    for (auto *control : controls(model)) {
+    for (auto *control : widgetList) {
         const auto kind = controlKind(control, model);
         if (kind.isEmpty()) continue;
         QJsonValue value;
@@ -105,6 +114,16 @@ inline QJsonObject controlState(QtNodes::NodeDelegateModel *model)
         result.insert(it.key(), it.value());
     }
     return result;
+}
+
+inline QJsonObject controlState(QtNodes::NodeDelegateModel *model)
+{
+    return controlStateFromList(controls(model), model);
+}
+
+inline QJsonObject controlState(QWidget *root, QtNodes::NodeDelegateModel *model = nullptr)
+{
+    return root ? controlStateFromList(root->findChildren<QWidget *>(), model) : QJsonObject{};
 }
 
 inline void restoreChoice(QComboBox *combo, int index)
@@ -133,11 +152,14 @@ inline void restoreChoice(QComboBox *combo, int index)
     });
 }
 
-inline void restoreControls(QtNodes::NodeDelegateModel *model, const QJsonObject &state)
+inline void restoreControlsToList(const QList<QWidget *> &widgetList,
+                                  QtNodes::NodeDelegateModel *model,
+                                  const QJsonObject &state)
 {
     if (state.isEmpty()) return;
     QMap<QString, int> indices;
-    for (auto *control : controls(model)) {
+    QList<QLineEdit *> pendingEdits;
+    for (auto *control : widgetList) {
         const auto kind = controlKind(control, model);
         if (kind.isEmpty()) continue;
         const auto values = state[kind].toArray();
@@ -154,22 +176,43 @@ inline void restoreControls(QtNodes::NodeDelegateModel *model, const QJsonObject
             check->setChecked(value.toBool());
         } else if (auto *edit = qobject_cast<QLineEdit *>(control); edit && value.isString()) {
             edit->setText(value.toString());
+            if (!edit->isReadOnly()) pendingEdits.append(edit);
         } else if (auto *slider = qobject_cast<QSlider *>(control); slider && value.isDouble()) {
             slider->setValue(value.toInt(slider->value()));
         }
     }
+    // 所有文本参数全部写回后再统一发出 editingFinished，避免多文本框节点触发“半新半旧”中间态
+    for (auto *edit : pendingEdits) {
+        Q_EMIT edit->editingFinished();
+    }
+}
+
+inline void restoreControls(QtNodes::NodeDelegateModel *model, const QJsonObject &state)
+{
+    restoreControlsToList(controls(model), model, state);
+}
+
+inline void restoreControls(QWidget *root, const QJsonObject &state,
+                            QtNodes::NodeDelegateModel *model = nullptr)
+{
+    if (root) restoreControlsToList(root->findChildren<QWidget *>(), model, state);
 }
 
 inline QJsonObject capture(QtNodes::DataFlowGraphModel &graph, const QGraphicsView &canvas,
-                           const QtNodes::BasicGraphicsScene &scene)
+                           const QtNodes::BasicGraphicsScene &scene,
+                           const QSet<QtNodes::NodeId> &bypassedNodes = {})
 {
     auto contents = graph.save();
     QJsonArray nodes;
     for (const auto &entry : contents["nodes"].toArray()) {
         auto node = entry.toObject();
-        auto *model = graph.delegateModel<QtNodes::NodeDelegateModel>(readId(node["id"]));
+        const auto nodeId = readId(node["id"]);
+        auto *model = graph.delegateModel<QtNodes::NodeDelegateModel>(nodeId);
         node["controls"] = controlState(model);
         node["media"] = mediaState(model);
+        if (bypassedNodes.contains(nodeId)) {
+            node["bypassed"] = true;
+        }
         nodes.append(node);
     }
     contents["nodes"] = nodes;

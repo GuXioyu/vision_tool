@@ -3,7 +3,7 @@
 #include <QtNodes/NodeDelegateModel>
 
 #include <QImage>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 #include <QSize>
 #include <QStringList>
 #include <QVector>
@@ -107,7 +107,7 @@ private:
     QCheckBox *showCameraMatrix_ = nullptr;
     QCheckBox *showDistortionCoefficients_ = nullptr;
     QCheckBox *showReprojectionError_ = nullptr;
-    QProcess *process_ = nullptr;
+    PythonWorkerProcess *process_ = nullptr;
 
     QStringList imagePaths_;
     QVector<OutputPort> outputPorts_;

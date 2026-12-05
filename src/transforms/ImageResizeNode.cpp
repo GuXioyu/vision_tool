@@ -24,7 +24,7 @@ ImageResizeNode::ImageResizeNode()
     widget_ = new QWidget();
     preview_ = new QLabel(QStringLiteral("等待图像"));
     status_ = new QLabel(QStringLiteral("等待图像"));
-    process_ = new QProcess(this);
+    process_ = new PythonWorkerProcess(this);
 
     preview_->setAlignment(Qt::AlignCenter);
     preview_->setMinimumSize(240, 160);
@@ -103,15 +103,15 @@ ImageResizeNode::ImageResizeNode()
                      qOverload<int>(&QComboBox::currentIndexChanged),
                      widget_,
                      rerun);
-    QObject::connect(process_, &QProcess::started, this, [this] {
+    QObject::connect(process_, &PythonWorkerProcess::started, this, [this] {
         process_->write(runningRequest_);
         process_->closeWriteChannel();
     });
     QObject::connect(process_,
-                     qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
+                     &PythonWorkerProcess::finished,
                      this,
                      &ImageResizeNode::processFinished);
-    QObject::connect(process_, &QProcess::errorOccurred, this, &ImageResizeNode::processError);
+    QObject::connect(process_, &PythonWorkerProcess::errorOccurred, this, &ImageResizeNode::processError);
 }
 
 ImageResizeNode::~ImageResizeNode()
@@ -310,7 +310,7 @@ void ImageResizeNode::processFinished(int exitCode, QProcess::ExitStatus exitSta
         return;
     }
     if (exitStatus != QProcess::NormalExit || exitCode != 0) {
-        setStatus(QStringLiteral("图像缩放失败：%1").arg(QString::fromLocal8Bit(error)));
+        setStatus(QStringLiteral("图像缩放失败：%1").arg(QString::fromUtf8(error)));
         invalidateOutput();
         return;
     }

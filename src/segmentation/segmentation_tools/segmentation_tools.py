@@ -41,6 +41,11 @@ def color_labels(labels):
 
 def connected_components(request):
     mask = decode_image(request["image"], cv2.IMREAD_UNCHANGED)
+    if mask.ndim == 3:
+        gray = cv2.cvtColor(mask, cv2.COLOR_BGRA2GRAY if mask.shape[2] == 4 else cv2.COLOR_BGR2GRAY)
+        if gray.dtype != np.uint8:
+            gray = cv2.normalize(gray, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+        _, mask = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
     if mask.dtype != np.uint8 or mask.ndim != 2:
         raise ValueError("connected components needs an 8-bit single-channel mask")
     count, labels, stats, centers = cv2.connectedComponentsWithStats(

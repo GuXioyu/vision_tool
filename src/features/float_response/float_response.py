@@ -35,6 +35,10 @@ def main():
     image = cv2.imdecode(png, cv2.IMREAD_UNCHANGED)
     if image is None:
         raise ValueError("could not decode source image")
+    if request.get("mode") != "filter" and image.ndim == 3:
+        image = cv2.cvtColor(image, cv2.COLOR_BGRA2GRAY if image.shape[2] == 4 else cv2.COLOR_BGR2GRAY)
+        if image.dtype != np.uint8:
+            image = cv2.normalize(image, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
     result = response(image, request)
     if not np.isfinite(result).all():
         raise ValueError("response contains non-finite values")

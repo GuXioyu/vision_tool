@@ -102,6 +102,29 @@ public:
     }
 
 private:
+    static bool hasCustomError(const QtNodes::AbstractGraphModel &model, QtNodes::NodeId nodeId)
+    {
+        if (const auto *dfModel = dynamic_cast<const QtNodes::DataFlowGraphModel *>(&model)) {
+            if (const auto *delegate = const_cast<QtNodes::DataFlowGraphModel *>(dfModel)
+                                           ->delegateModel<QtNodes::NodeDelegateModel>(nodeId)) {
+                return delegate->property("vm_hasError").toBool();
+            }
+        }
+        return false;
+    }
+
+    static bool isNodeBypassed(const QtNodes::AbstractGraphModel &model, QtNodes::NodeId nodeId)
+    {
+        if (const auto *dfModel = dynamic_cast<const QtNodes::DataFlowGraphModel *>(&model)) {
+            if (const auto *delegate = const_cast<QtNodes::DataFlowGraphModel *>(dfModel)
+                                           ->delegateModel<QtNodes::NodeDelegateModel>(nodeId)) {
+                if (delegate->property("vm_bypassed").toBool()) return true;
+            }
+        }
+        return model.nodeData(nodeId, QtNodes::NodeRole::ProgressValue).toString()
+               == QStringLiteral("旁路");
+    }
+
     QPair<QColor, QColor> accentForNode(QtNodes::AbstractGraphModel &model, QtNodes::NodeId nodeId) const
     {
         const QString typeName = model.nodeData(nodeId, QtNodes::NodeRole::Type).toString();
@@ -157,6 +180,10 @@ private:
         if (var.canConvert<QtNodes::NodeValidationState>()) {
             validation = var.value<QtNodes::NodeValidationState>()._state;
         }
+        if (validation != QtNodes::NodeValidationState::State::Error
+            && hasCustomError(model, nodeId)) {
+            validation = QtNodes::NodeValidationState::State::Error;
+        }
 
         // 1. 柔和弥散阴影
         drawSoftShadow(painter, boundary, radius, selected || hovered);
@@ -203,12 +230,18 @@ private:
         }
         painter->restore();
 
-        // 5. 精致发丝线描边
+        // 5. 精致发丝线描边（旁路态使用柔和虚线，错误态高亮警示红框）
+        const bool bypassed = isNodeBypassed(model, nodeId);
         QColor borderColor = QColor(15, 23, 42, hovered ? 42 : 24);
         qreal borderWidth = hovered ? 1.2 : 1.0;
+        Qt::PenStyle borderStyle = Qt::SolidLine;
         if (validation == QtNodes::NodeValidationState::State::Error) {
             borderColor = QColor("#FF3B30");
-            borderWidth = 1.6;
+            borderWidth = 1.7;
+        } else if (bypassed) {
+            borderColor = QColor("#FF9500");
+            borderWidth = 1.4;
+            borderStyle = Qt::DashLine;
         } else if (validation == QtNodes::NodeValidationState::State::Warning) {
             borderColor = QColor("#FF9500");
             borderWidth = 1.5;
@@ -217,7 +250,7 @@ private:
             borderWidth = 1.6;
         }
         painter->setBrush(Qt::NoBrush);
-        painter->setPen(QPen(borderColor, borderWidth));
+        painter->setPen(QPen(borderColor, borderWidth, borderStyle));
         painter->drawRoundedRect(boundary.adjusted(0.5, 0.5, -0.5, -0.5), radius, radius);
     }
 
@@ -440,35 +473,70 @@ private:
 
     void drawValidationBadge(QPainter *painter, QtNodes::NodeGraphicsObject &ngo) const
     {
-        const QVariant var = ngo.graphModel().nodeData(ngo.nodeId(), QtNodes::NodeRole::ValidationState);
-        if (!var.canConvert<QtNodes::NodeValidationState>()) return;
-        const auto state = var.value<QtNodes::NodeValidationState>();
-        if (state._state == QtNodes::NodeValidationState::State::Valid) return;
-
-        const QColor badgeColor = (state._state == QtNodes::NodeValidationState::State::Error)
-                                      ? QColor("#FF453A")
-                                      : QColor("#FF9F0A");
-        const QPointF center(12.0, 12.0);
-        painter->save();
-        painter->setPen(Qt::NoPen);
-        painter->setBrush(badgeColor);
-        painter->drawEllipse(center, 4.0, 4.0);
-        painter->restore();
+        // 所有异常/警告/旁路/耗时胶囊统一由 drawProgressValue 合并绘制，防止重叠
+        Q_UNUSED(painter);
+        Q_UNUSED(ngo);
     }
 
     void drawProgressValue(QPainter *painter, QtNodes::NodeGraphicsObject &ngo) const
     {
-        const QString progress = ngo.graphModel().nodeData(ngo.nodeId(), QtNodes::NodeRole::ProgressValue).toString();
-        if (progress.isEmpty()) return;
+        const auto nodeId = ngo.nodeId();
+        const auto &model = ngo.graphModel();
+        QString progress = model.nodeData(nodeId, QtNodes::NodeRole::ProgressValue).toString();
+        const QVariant valVar = model.nodeData(nodeId, QtNodes::NodeRole::ValidationState);
+        auto valState = valVar.canConvert<QtNodes::NodeValidationState>()
+                            ? valVar.value<QtNodes::NodeValidationState>()._state
+                            : QtNodes::NodeValidationState::State::Valid;
+        if (valState != QtNodes::NodeValidationState::State::Error && hasCustomError(model, nodeId)) {
+            valState = QtNodes::NodeValidationState::State::Error;
+        }
+        const bool bypassed = isNodeBypassed(model, nodeId);
+        const bool isError = valState == QtNodes::NodeValidationState::State::Error;
+        const bool isWarning = valState == QtNodes::NodeValidationState::State::Warning;
+
+        QString text;
+        QColor bg(QStringLiteral("#ECFDF3"));
+        QColor bd(QStringLiteral("#86EFAC"));
+        QColor fg(QStringLiteral("#15803D"));
+
+        if (isError) {
+            text = QStringLiteral("异常");
+            bg = QColor(QStringLiteral("#FFECEA"));
+            bd = QColor(QStringLiteral("#FF3B30"));
+            fg = QColor(QStringLiteral("#C62828"));
+        } else if (bypassed) {
+            text = QStringLiteral("旁路");
+            bg = QColor(QStringLiteral("#FFF4E5"));
+            bd = QColor(QStringLiteral("#FCD34D"));
+            fg = QColor(QStringLiteral("#B45309"));
+        } else if (isWarning) {
+            text = (!progress.isEmpty() && progress != QStringLiteral("警告"))
+                       ? QStringLiteral("警告 · ") + progress
+                       : QStringLiteral("警告");
+            bg = QColor(QStringLiteral("#FFF4E5"));
+            bd = QColor(QStringLiteral("#FF9500"));
+            fg = QColor(QStringLiteral("#B25E00"));
+        } else {
+            text = progress;
+        }
+        if (text.isEmpty()) return;
 
         QFont font = painter->font();
         font.setWeight(QFont::DemiBold);
-        font.setPointSize(7);
-        const QRect rect = QFontMetrics(font).boundingRect(progress);
-        const QSize size = ngo.nodeScene()->nodeGeometry().size(ngo.nodeId());
+        font.setPointSizeF(7.5);
+        font.setItalic(false);
+        const QFontMetricsF fm(font);
+        const qreal w = fm.horizontalAdvance(text) + 14.0;
+        const QRectF pill(10.0, -9.0, w, 17.0);
+
+        painter->save();
         painter->setFont(font);
-        painter->setPen(QColor("#6E7482"));
-        painter->drawText(QPointF(rect.width() / 1.5, size.height() - rect.height()), progress);
+        painter->setPen(QPen(bd, 1.0));
+        painter->setBrush(bg);
+        painter->drawRoundedRect(pill, 8.5, 8.5);
+        painter->setPen(fg);
+        painter->drawText(pill, Qt::AlignCenter, text);
+        painter->restore();
     }
 
     QHash<QString, QPair<QColor, QColor>> accentByType_;

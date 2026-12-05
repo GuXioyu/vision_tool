@@ -27,7 +27,7 @@ CLAHENode::CLAHENode()
     preview_ = new QLabel(QStringLiteral("等待单通道图像"), widget_);
     preview_->setAlignment(Qt::AlignCenter);
     preview_->setFixedSize(240, 160);
-    preview_->setStyleSheet(QStringLiteral("QLabel { background:#172027; color:#d9e0e4; }"));
+    preview_->setStyleSheet(QStringLiteral("QLabel { background:#F2F4F8; color:#6E7482; border: 1px solid rgba(15,23,42,18); border-radius:8px; }"));
     status_ = new QLabel(QStringLiteral("连接 8/16 位单通道 src 图像"), widget_);
     status_->setWordWrap(true);
     auto *layout = new QVBoxLayout(widget_);
@@ -38,17 +38,16 @@ CLAHENode::CLAHENode()
     propertyWidget_ = new QWidget(widget_);
     auto *parameters = new QFormLayout(propertyWidget_);
     clipLimit_ = new QDoubleSpinBox(propertyWidget_);
-    clipLimit_->setRange(std::numeric_limits<double>::lowest(),
-                         std::numeric_limits<double>::max());
-    clipLimit_->setDecimals(std::numeric_limits<double>::digits10);
-    clipLimit_->setSingleStep(1.0);
+    clipLimit_->setRange(0.0, 1000.0);
+    clipLimit_->setDecimals(2);
+    clipLimit_->setSingleStep(0.5);
     clipLimit_->setValue(40.0);
     clipLimit_->setToolTip(QStringLiteral("限制局部对比度增强；较大值可能让噪声更明显。"));
     gridColumns_ = new QSpinBox(propertyWidget_);
-    gridColumns_->setRange(1, std::numeric_limits<int>::max());
+    gridColumns_->setRange(1, 512);
     gridColumns_->setValue(8);
     gridRows_ = new QSpinBox(propertyWidget_);
-    gridRows_->setRange(1, std::numeric_limits<int>::max());
+    gridRows_->setRange(1, 512);
     gridRows_->setValue(8);
     parameters->addRow(QStringLiteral("clipLimit（对比度限制）"), clipLimit_);
     parameters->addRow(QStringLiteral("tileGridSize 列数"), gridColumns_);
@@ -67,12 +66,12 @@ CLAHENode::CLAHENode()
                      qOverload<int>(&QSpinBox::valueChanged),
                      this,
                      [this] { requestProcessing(); });
-    QObject::connect(&process_, &QProcess::started, this, [this] {
+    QObject::connect(&process_, &PythonWorkerProcess::started, this, [this] {
         process_.write(runningRequest_);
         process_.closeWriteChannel();
     });
-    QObject::connect(&process_, &QProcess::finished, this, &CLAHENode::processFinished);
-    QObject::connect(&process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+    QObject::connect(&process_, &PythonWorkerProcess::finished, this, &CLAHENode::processFinished);
+    QObject::connect(&process_, &PythonWorkerProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) {
             status_->setText(QStringLiteral("无法启动配置的 Python 解释器"));
         }

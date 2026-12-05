@@ -92,12 +92,12 @@ DnnToolsNode::DnnToolsNode(bool nms) : nms_(nms)
     }
     propertyWidget_->hide();
 
-    QObject::connect(&process_, &QProcess::started, this, [this] {
+    QObject::connect(&process_, &PythonWorkerProcess::started, this, [this] {
         process_.write(runningRequest_);
         process_.closeWriteChannel();
     });
-    QObject::connect(&process_, &QProcess::finished, this, &DnnToolsNode::processFinished);
-    QObject::connect(&process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+    QObject::connect(&process_, &PythonWorkerProcess::finished, this, &DnnToolsNode::processFinished);
+    QObject::connect(&process_, &PythonWorkerProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) {
             status_->setText(QStringLiteral("无法启动配置的 Python 解释器"));
         }

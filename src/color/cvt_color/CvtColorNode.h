@@ -4,7 +4,7 @@
 
 #include <QImage>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 class QComboBox;
 class QLabel;
@@ -41,7 +41,7 @@ private:
     QLabel *preview_ = nullptr;
     QLabel *status_ = nullptr;
     QComboBox *mode_ = nullptr;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QImage inputImage_;
     QImage outputImage_;
     QByteArray pendingRequest_;

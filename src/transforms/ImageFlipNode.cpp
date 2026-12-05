@@ -22,7 +22,7 @@ ImageFlipNode::ImageFlipNode()
     widget_ = new QWidget();
     preview_ = new QLabel(QStringLiteral("等待图像"));
     status_ = new QLabel(QStringLiteral("等待图像"));
-    process_ = new QProcess(this);
+    process_ = new PythonWorkerProcess(this);
 
     preview_->setAlignment(Qt::AlignCenter);
     preview_->setMinimumSize(240, 160);
@@ -49,15 +49,15 @@ ImageFlipNode::ImageFlipNode()
                      qOverload<int>(&QComboBox::currentIndexChanged),
                      widget_,
                      [this] { requestProcessing(); });
-    QObject::connect(process_, &QProcess::started, this, [this] {
+    QObject::connect(process_, &PythonWorkerProcess::started, this, [this] {
         process_->write(runningRequest_);
         process_->closeWriteChannel();
     });
     QObject::connect(process_,
-                     qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
+                     &PythonWorkerProcess::finished,
                      this,
                      &ImageFlipNode::processFinished);
-    QObject::connect(process_, &QProcess::errorOccurred, this, &ImageFlipNode::processError);
+    QObject::connect(process_, &PythonWorkerProcess::errorOccurred, this, &ImageFlipNode::processError);
 }
 
 ImageFlipNode::~ImageFlipNode()
@@ -221,7 +221,7 @@ void ImageFlipNode::processFinished(int exitCode, QProcess::ExitStatus exitStatu
         return;
     }
     if (exitStatus != QProcess::NormalExit || exitCode != 0) {
-        setStatus(QStringLiteral("图像翻转失败：%1").arg(QString::fromLocal8Bit(error)));
+        setStatus(QStringLiteral("图像翻转失败：%1").arg(QString::fromUtf8(error)));
         invalidateOutput();
         return;
     }

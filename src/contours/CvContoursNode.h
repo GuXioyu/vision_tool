@@ -4,7 +4,7 @@
 
 #include <QImage>
 #include <QPoint>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 #include <QVector>
 
 #include <memory>
@@ -86,7 +86,7 @@ private:
     QPushButton *preview_ = nullptr;
     QPushButton *toggleOverlay_ = nullptr;
     QLabel *status_ = nullptr;
-    QProcess *process_ = nullptr;
+    PythonWorkerProcess *process_ = nullptr;
     QImage inputImage_;
     QImage overlayImage_;
     QVector<QVector<QPoint>> contours_;
@@ -134,7 +134,7 @@ private:
     QLabel *epsilonValue_ = nullptr;
     QComboBox *closed_ = nullptr;
     QLabel *status_ = nullptr;
-    QProcess *process_ = nullptr;
+    PythonWorkerProcess *process_ = nullptr;
     QVector<QVector<QPoint>> inputContours_;
     QImage sourceImage_;
     QVector<QVector<QPoint>> polygons_;

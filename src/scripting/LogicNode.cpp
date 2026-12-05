@@ -2,6 +2,7 @@
 #include "PythonProcessEnvironment.h"
 
 #include "calibration/CameraCalibrationNode.h"
+#include "contours/CvContoursNode.h"
 #include "contours/contour_area/ContourAreaNode.h"
 #include "features/float_response/FloatResponseNode.h"
 #include "features/GeometryLocatorNode.h"
@@ -82,6 +83,17 @@ QJsonValue nodeDataToJson(const std::shared_ptr<QtNodes::NodeData> &data)
             points.append(QJsonArray{point.x(), point.y()});
         }
         return points;
+    }
+    if (const auto contours = std::dynamic_pointer_cast<ContoursData>(data)) {
+        QJsonArray groups;
+        for (const auto &poly : contours->contours()) {
+            QJsonArray points;
+            for (const QPoint &point : poly) {
+                points.append(QJsonArray{point.x(), point.y()});
+            }
+            groups.append(points);
+        }
+        return groups;
     }
     if (const auto number = std::dynamic_pointer_cast<MeasurementValueData>(data)) {
         return number->value();

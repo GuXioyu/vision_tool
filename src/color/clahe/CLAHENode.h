@@ -4,7 +4,7 @@
 
 #include <QImage>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 #include <array>
 
@@ -46,7 +46,7 @@ private:
     QDoubleSpinBox *clipLimit_ = nullptr;
     QSpinBox *gridColumns_ = nullptr;
     QSpinBox *gridRows_ = nullptr;
-    QProcess process_;
+    PythonWorkerProcess process_;
     std::array<QImage, 2> inputImages_;
     QImage outputImage_;
     QByteArray pendingRequest_;

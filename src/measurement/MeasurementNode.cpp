@@ -2,6 +2,7 @@
 
 #include "measurement/MeasurementNode.h"
 
+#include "contours/CvContoursNode.h"
 #include "media/MediaNodes.h"
 
 #include <QCheckBox>
@@ -14,6 +15,7 @@
 #include <QLabel>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPolygon>
 #include <QPushButton>
 #include <QStringList>
 #include <QVBoxLayout>
@@ -449,6 +451,7 @@ MeasurementNode::MeasurementNode()
             updateOutputPorts();
         });
     }
+    outputChecks_[0]->setChecked(true);
 
     auto *layout = new QVBoxLayout(widget_);
     layout->addWidget(preview_);
@@ -534,7 +537,7 @@ QtNodes::NodeDataType MeasurementNode::dataType(QtNodes::PortType portType,
         if (portIndex == 1 || portIndex == 2) {
             return PointData().type();
         }
-        return ContourData().type();
+        return ContoursData().type();
     }
 
     return portIndex < static_cast<QtNodes::PortIndex>(outputPorts_.size())
@@ -559,13 +562,29 @@ void MeasurementNode::setInData(std::shared_ptr<QtNodes::NodeData> data,
                                 QtNodes::PortIndex port)
 {
     if (port == 0) {
+        const auto videoData = std::dynamic_pointer_cast<VideoFrameData>(data);
         const auto imageData = std::dynamic_pointer_cast<ImageData>(data);
-        image_ = imageData ? imageData->image() : QImage();
+        image_ = videoData ? videoData->image() : (imageData ? imageData->image() : QImage());
         updatePointPreview();
     } else if (port == 1 || port == 2) {
         connectedPoints_[port - 1] = std::dynamic_pointer_cast<PointData>(data);
     } else if (port == 3) {
-        contour_ = std::dynamic_pointer_cast<ContourData>(data);
+        if (const auto contoursGroup = std::dynamic_pointer_cast<ContoursData>(data)) {
+            QVector<QPoint> bestContour;
+            qint64 bestArea = -1;
+            for (const auto &pts : contoursGroup->contours()) {
+                if (pts.isEmpty()) continue;
+                const QRect box = QPolygon(pts).boundingRect();
+                const qint64 area = static_cast<qint64>(box.width()) * box.height();
+                if (area > bestArea) {
+                    bestArea = area;
+                    bestContour = pts;
+                }
+            }
+            contour_ = bestContour.isEmpty() ? nullptr : std::make_shared<ContourData>(bestContour);
+        } else {
+            contour_ = std::dynamic_pointer_cast<ContourData>(data);
+        }
     } else {
         return;
     }

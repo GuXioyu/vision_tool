@@ -6,7 +6,7 @@
 #include <QJsonArray>
 #include <QList>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 class QComboBox;
 class QLabel;
@@ -56,7 +56,7 @@ private:
     bool hasValues_ = false;
     bool videoInput_ = false;
     bool hasTrackingWindow_ = false;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QByteArray pendingRequest_;
     QByteArray runningRequest_;
     bool superseded_ = false;

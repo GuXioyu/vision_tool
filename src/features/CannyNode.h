@@ -4,7 +4,7 @@
 
 #include <QImage>
 #include <QJsonObject>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 class QCheckBox;
 class QComboBox;
@@ -49,7 +49,7 @@ private:
     QLabel *threshold2Value_ = nullptr;
     QComboBox *apertureSize_ = nullptr;
     QCheckBox *l2Gradient_ = nullptr;
-    QProcess *process_ = nullptr;
+    PythonWorkerProcess *process_ = nullptr;
     QImage inputImage_;
     QImage outputImage_;
     QByteArray pendingRequest_;

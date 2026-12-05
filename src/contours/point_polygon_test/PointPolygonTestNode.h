@@ -3,7 +3,7 @@
 #include <QtNodes/NodeDelegateModel>
 
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 #include <QVector>
 #include <QPoint>
 #include <QPointF>
@@ -44,7 +44,7 @@ private:
     QLabel *status_ = nullptr;
     QComboBox *contourIndex_ = nullptr;
     QCheckBox *measureDistance_ = nullptr;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QVector<QVector<QPoint>> contours_;
     QPointF point_;
     double outputResult_ = 0.0;

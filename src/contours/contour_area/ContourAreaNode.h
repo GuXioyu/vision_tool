@@ -5,7 +5,7 @@
 #include <QJsonObject>
 #include <QPointF>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 #include <QVector>
 #include <QPoint>
 
@@ -58,7 +58,7 @@ private:
     QLabel *status_ = nullptr;
     QComboBox *contourIndex_ = nullptr;
     QCheckBox *oriented_ = nullptr;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QVector<QVector<QPoint>> contours_;
     double outputArea_ = 0.0;
     std::optional<QPointF> centroid_;

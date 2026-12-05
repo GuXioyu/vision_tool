@@ -3,7 +3,7 @@
 #include <QtNodes/NodeDelegateModel>
 
 #include <QImage>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 #include <QVector>
 
 #include <array>
@@ -54,7 +54,7 @@ private:
     const bool multi_;
     QWidget *widget_ = nullptr;
     QLabel *status_ = nullptr;
-    QProcess process_;
+    PythonWorkerProcess process_;
     std::array<std::shared_ptr<QtNodes::NodeData>, 3> outputs_;
     QByteArray pendingRequest_;
     QByteArray runningRequest_;

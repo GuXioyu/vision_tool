@@ -18,7 +18,13 @@ def decode_image(encoded_image):
 def main():
     request = json.load(sys.stdin)
     src = decode_image(request["src"])
+    if src is not None and src.ndim == 3:
+        src = cv2.cvtColor(src, cv2.COLOR_BGRA2GRAY if src.shape[2] == 4 else cv2.COLOR_BGR2GRAY)
     mask = decode_image(request["mask"]) if request.get("mask") else None
+    if mask is not None and mask.ndim == 3:
+        mask = cv2.cvtColor(mask, cv2.COLOR_BGRA2GRAY if mask.shape[2] == 4 else cv2.COLOR_BGR2GRAY)
+    if mask is not None and mask.dtype != np.uint8:
+        mask = (mask > 0).astype(np.uint8) * 255
     min_value, max_value, min_location, max_location = min_max_loc(src, mask)
     json.dump(
         {

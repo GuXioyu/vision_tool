@@ -5,7 +5,7 @@
 #include <QColor>
 #include <QImage>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 #include <QRect>
 
 #include <array>
@@ -71,7 +71,7 @@ private:
     QComboBox *connectivity_ = nullptr;
     QPushButton *colorButton_ = nullptr;
     QColor color_ = Qt::green;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QImage inputImage_;
     std::array<std::shared_ptr<QtNodes::NodeData>, 5> outputs_;
     QByteArray pendingRequest_;

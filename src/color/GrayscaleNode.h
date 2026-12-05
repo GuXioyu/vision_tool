@@ -3,7 +3,7 @@
 #include <QtNodes/NodeDelegateModel>
 
 #include <QImage>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 #include <QPointer>
 
 class QLabel;
@@ -50,7 +50,7 @@ private:
     QLabel *status_ = nullptr;
     QComboBox *mode_ = nullptr;
     QSpinBox *threshold_ = nullptr;
-    QProcess *process_ = nullptr;
+    PythonWorkerProcess *process_ = nullptr;
 
     QImage inputImage_;
     QImage outputImage_;

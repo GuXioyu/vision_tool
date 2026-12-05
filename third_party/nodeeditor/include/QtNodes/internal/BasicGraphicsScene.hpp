@@ -280,6 +280,11 @@ Q_SIGNALS:
     void zoomFitAllClicked();
     void zoomFitSelectedClicked();
 
+    /// Emitted when a draft connection is released on empty space or incompatible target.
+    void draftConnectionDropped(ConnectionId const connectionId,
+                                QPointF const scenePos,
+                                QPoint const screenPos);
+
 private:
     /**
      * @brief Creates Node and Connection graphics objects.

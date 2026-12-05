@@ -48,7 +48,7 @@ MotionToolsNode::MotionToolsNode(Operation operation) : operation_(operation)
         preview_ = new QLabel(widget_);
         preview_->setAlignment(Qt::AlignCenter);
         preview_->setFixedSize(240, 160);
-        preview_->setStyleSheet(QStringLiteral("QLabel { background:#172027; color:#d9e0e4; }"));
+        preview_->setStyleSheet(QStringLiteral("QLabel { background:#F2F4F8; color:#6E7482; border: 1px solid rgba(15,23,42,18); border-radius:8px; }"));
         layout->addWidget(preview_);
     }
     layout->addWidget(status_);

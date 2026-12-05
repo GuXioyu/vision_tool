@@ -22,6 +22,11 @@ def main():
     request = json.load(sys.stdin)
     png = base64.b64decode(request["image"])
     edges = cv2.imdecode(np.frombuffer(png, dtype=np.uint8), cv2.IMREAD_UNCHANGED)
+    if edges is not None and edges.ndim == 3:
+        gray = cv2.cvtColor(edges, cv2.COLOR_BGRA2GRAY if edges.shape[2] == 4 else cv2.COLOR_BGR2GRAY)
+        if gray.dtype != np.uint8:
+            gray = cv2.normalize(gray, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+        edges = cv2.Canny(gray, 60, 160)
     segments = detect_segments(
         edges, request["threshold"], request["minLineLength"], request["maxLineGap"],
     )

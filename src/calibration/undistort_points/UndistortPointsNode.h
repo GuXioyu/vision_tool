@@ -3,7 +3,7 @@
 #include <QtNodes/NodeDelegateModel>
 
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 #include <QPointF>
 #include <QVector>
 
@@ -39,7 +39,7 @@ private:
     QWidget *widget_ = nullptr;
     QPointer<QWidget> propertyWidget_;
     QLabel *status_ = nullptr;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QVector<QPointF> sourcePoints_;
     QVector<QPointF> outputPoints_;
     QVector<double> cameraMatrix_;

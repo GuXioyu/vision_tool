@@ -59,7 +59,7 @@ GeometryLocatorNode::GeometryLocatorNode()
     showScore_ = new QCheckBox(QStringLiteral("匹配分数"));
     showRectified_ = new QCheckBox(QStringLiteral("校正后的定位区域"));
     status_ = new QLabel(QStringLiteral("等待两张图像"));
-    process_ = new QProcess(this);
+    process_ = new PythonWorkerProcess(this);
 
     method_->addItem(QStringLiteral("模板匹配"), QStringLiteral("template"));
     method_->addItem(QStringLiteral("ORB 特征匹配"), QStringLiteral("orb"));
@@ -105,17 +105,17 @@ GeometryLocatorNode::GeometryLocatorNode()
     QObject::connect(showRectified_, &QCheckBox::toggled,
                      this, &GeometryLocatorNode::updateOutputPorts);
     QObject::connect(process_,
-                     &QProcess::started,
+                     &PythonWorkerProcess::started,
                      this,
                      [this] {
                          process_->write(runningRequest_);
                          process_->closeWriteChannel();
                      });
     QObject::connect(process_,
-                     qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
+                     &PythonWorkerProcess::finished,
                      this,
                      &GeometryLocatorNode::processFinished);
-    QObject::connect(process_, &QProcess::errorOccurred, this, &GeometryLocatorNode::processError);
+    QObject::connect(process_, &PythonWorkerProcess::errorOccurred, this, &GeometryLocatorNode::processError);
 
     updateMethod();
 }
@@ -367,7 +367,7 @@ void GeometryLocatorNode::processFinished(int exitCode, QProcess::ExitStatus exi
 
     if (exitStatus != QProcess::NormalExit || exitCode != 0) {
         setStatus(QStringLiteral("Python 定位失败：%1")
-                      .arg(QString::fromLocal8Bit(error)));
+                      .arg(QString::fromUtf8(error)));
         invalidateOutputs();
         return;
     }

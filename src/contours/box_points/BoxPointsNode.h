@@ -3,7 +3,7 @@
 #include <QtNodes/NodeDelegateModel>
 
 #include <QPointF>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 #include <QVector>
 
 class QLabel;
@@ -35,7 +35,7 @@ private:
 
     QWidget *widget_ = nullptr;
     QLabel *status_ = nullptr;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QPointF center_;
     double width_ = 0.0;
     double height_ = 0.0;

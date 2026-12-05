@@ -5,7 +5,7 @@
 #include <QByteArray>
 #include <QImage>
 #include <QPointF>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 #include <QVector>
 
 class QCheckBox;
@@ -87,7 +87,7 @@ private:
     QCheckBox *showScore_ = nullptr;
     QCheckBox *showRectified_ = nullptr;
     QLabel *status_ = nullptr;
-    QProcess *process_ = nullptr;
+    PythonWorkerProcess *process_ = nullptr;
 
     QImage image_;
     QImage template_;

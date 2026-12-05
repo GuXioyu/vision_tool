@@ -4,7 +4,7 @@
 
 #include <QImage>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 class QLabel;
 class QLineEdit;
@@ -44,7 +44,7 @@ private:
     QLineEdit *xStop_ = nullptr;
     QLineEdit *yStart_ = nullptr;
     QLineEdit *yStop_ = nullptr;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QImage inputImage_;
     QImage outputImage_;
     QByteArray pendingRequest_;

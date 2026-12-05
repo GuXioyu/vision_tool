@@ -4,7 +4,7 @@
 
 #include <QImage>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 class QLabel;
 class QSpinBox;
@@ -42,7 +42,7 @@ private:
     QSpinBox *threshold_ = nullptr;
     QSpinBox *minLineLength_ = nullptr;
     QSpinBox *maxLineGap_ = nullptr;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QImage inputImage_;
     std::shared_ptr<QtNodes::NodeData> output_;
     QByteArray pendingRequest_;

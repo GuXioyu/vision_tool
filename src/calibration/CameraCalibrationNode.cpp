@@ -89,7 +89,7 @@ CameraCalibrationNode::CameraCalibrationNode()
     showCameraMatrix_ = new QCheckBox(QStringLiteral("相机矩阵 K"));
     showDistortionCoefficients_ = new QCheckBox(QStringLiteral("畸变系数"));
     showReprojectionError_ = new QCheckBox(QStringLiteral("RMS 重投影误差"));
-    process_ = new QProcess(this);
+    process_ = new PythonWorkerProcess(this);
 
     columns_->setRange(0, 100);
     columns_->setSpecialValueText(QStringLiteral("输入列数"));
@@ -146,16 +146,16 @@ CameraCalibrationNode::CameraCalibrationNode()
     QObject::connect(showReprojectionError_, &QCheckBox::toggled, widget_, [this] {
         updateOutputPorts();
     });
-    QObject::connect(process_, &QProcess::started, this, [this] {
+    QObject::connect(process_, &PythonWorkerProcess::started, this, [this] {
         process_->write(runningRequest_);
         process_->closeWriteChannel();
     });
     QObject::connect(process_,
-                     qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
+                     &PythonWorkerProcess::finished,
                      this,
                      &CameraCalibrationNode::processFinished);
     QObject::connect(process_,
-                     &QProcess::errorOccurred,
+                     &PythonWorkerProcess::errorOccurred,
                      this,
                      &CameraCalibrationNode::processError);
 
@@ -433,7 +433,7 @@ void CameraCalibrationNode::processFinished(int exitCode, QProcess::ExitStatus e
     }
 
     if (exitStatus != QProcess::NormalExit || exitCode != 0) {
-        setStatus(QStringLiteral("标定失败：%1").arg(QString::fromLocal8Bit(error)));
+        setStatus(QStringLiteral("标定失败：%1").arg(QString::fromUtf8(error)));
         invalidateOutputs();
         return;
     }

@@ -4,7 +4,7 @@
 
 #include <QImage>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 class QComboBox;
 class QDoubleSpinBox;
@@ -55,7 +55,7 @@ private:
     QDoubleSpinBox *horizontalScale_ = nullptr;
     QDoubleSpinBox *verticalScale_ = nullptr;
     QComboBox *interpolation_ = nullptr;
-    QProcess *process_ = nullptr;
+    PythonWorkerProcess *process_ = nullptr;
     QImage inputImage_;
     QImage destinationImage_;
     QImage outputImage_;

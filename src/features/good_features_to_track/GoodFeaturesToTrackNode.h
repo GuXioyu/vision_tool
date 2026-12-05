@@ -4,7 +4,7 @@
 
 #include <QImage>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 #include <QVector>
 #include <QPointF>
 
@@ -45,7 +45,7 @@ private:
     QSpinBox *maxCorners_ = nullptr;
     QDoubleSpinBox *qualityLevel_ = nullptr;
     QDoubleSpinBox *minDistance_ = nullptr;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QImage inputImages_[2];
     QVector<QPointF> outputCorners_;
     QByteArray pendingRequest_;

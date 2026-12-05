@@ -5,7 +5,7 @@
 #include <QImage>
 #include <QJsonValue>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 class QCheckBox;
 class QDoubleSpinBox;
@@ -59,7 +59,7 @@ private:
     bool videoInput_ = false;
     QJsonValue boxes_;
     std::shared_ptr<QtNodes::NodeData> output_;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QByteArray pendingRequest_;
     QByteArray runningRequest_;
     bool superseded_ = false;

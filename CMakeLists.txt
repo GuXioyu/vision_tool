@@ -39,7 +39,11 @@ add_executable(VisionMasterPersonal
     src/ui/SpringMotion.h
     src/ui/ProGraphitePainters.h
     src/ui/StudioChrome.h
+    src/ui/CanvasQuickAdd.h
+    src/ui/PreviewAnalytics.h
+    src/ui/RuntimeTelemetry.h
     src/ui/AiDebugServer.h
+    src/shared/CvNodeBase.h
     src/media/CameraImageAdjustments.cpp
     src/media/CameraImageAdjustments.h
     src/media/MediaNodes.cpp
@@ -143,6 +147,7 @@ add_executable(VisionMasterPersonal
     src/features/CannyNode.h
     src/contours/CvContoursNode.cpp
     src/contours/CvContoursNode.h
+    src/PythonProcessEnvironment.cpp
     src/PythonProcessEnvironment.h
     src/measurement/MeasurementNode.cpp
     src/measurement/MeasurementNode.h
@@ -244,6 +249,7 @@ set(VISIONMASTER_PYTHON_SCRIPTS
     segmentation/in_range/in_range.py
     segmentation/segmentation_tools/segmentation_tools.py
     shared/cv_image_ops.py
+    shared/python_worker_daemon.py
 )
 foreach(script IN LISTS VISIONMASTER_PYTHON_SCRIPTS)
     get_filename_component(script_dir "${script}" DIRECTORY)

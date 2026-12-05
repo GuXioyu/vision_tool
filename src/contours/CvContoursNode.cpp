@@ -195,7 +195,7 @@ FindContoursNode::FindContoursNode()
     preview_ = new QPushButton(QStringLiteral("等待图像"));
     toggleOverlay_ = new QPushButton(QStringLiteral("隐藏轮廓"));
     status_ = new QLabel(QStringLiteral("等待图像"));
-    process_ = new QProcess(this);
+    process_ = new PythonWorkerProcess(this);
 
     mode_->addItem(QStringLiteral("RETR_EXTERNAL（仅外层轮廓）"), 0);
     mode_->addItem(QStringLiteral("RETR_LIST（全部轮廓，不分层级）"), 1);
@@ -268,15 +268,15 @@ FindContoursNode::FindContoursNode()
         updatePreview();
         Q_EMIT previewChanged();
     });
-    QObject::connect(process_, &QProcess::started, this, [this] {
+    QObject::connect(process_, &PythonWorkerProcess::started, this, [this] {
         process_->write(runningRequest_);
         process_->closeWriteChannel();
     });
     QObject::connect(process_,
-                     qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
+                     &PythonWorkerProcess::finished,
                      this,
                      &FindContoursNode::processFinished);
-    QObject::connect(process_, &QProcess::errorOccurred, this, &FindContoursNode::processError);
+    QObject::connect(process_, &PythonWorkerProcess::errorOccurred, this, &FindContoursNode::processError);
 }
 
 FindContoursNode::~FindContoursNode()
@@ -457,7 +457,7 @@ void FindContoursNode::processFinished(int exitCode, QProcess::ExitStatus exitSt
     }
     if (exitStatus != QProcess::NormalExit || exitCode != 0) {
         status_->setText(QStringLiteral("Python 查找轮廓失败：%1")
-                             .arg(QString::fromLocal8Bit(error)));
+                             .arg(QString::fromUtf8(error)));
         invalidateOutputs();
         return;
     }
@@ -531,7 +531,7 @@ ApproxPolyDPNode::ApproxPolyDPNode()
     epsilonValue_ = new QLabel(QStringLiteral("2.0"));
     closed_ = new QComboBox();
     status_ = new QLabel(QStringLiteral("等待轮廓"));
-    process_ = new QProcess(this);
+    process_ = new PythonWorkerProcess(this);
 
     epsilon_->setRange(0.0, 10000.0);
     epsilon_->setValue(2.0);
@@ -580,15 +580,15 @@ ApproxPolyDPNode::ApproxPolyDPNode()
     QObject::connect(closed_, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] {
         requestProcessing();
     });
-    QObject::connect(process_, &QProcess::started, this, [this] {
+    QObject::connect(process_, &PythonWorkerProcess::started, this, [this] {
         process_->write(runningRequest_);
         process_->closeWriteChannel();
     });
     QObject::connect(process_,
-                     qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
+                     &PythonWorkerProcess::finished,
                      this,
                      &ApproxPolyDPNode::processFinished);
-    QObject::connect(process_, &QProcess::errorOccurred, this, &ApproxPolyDPNode::processError);
+    QObject::connect(process_, &PythonWorkerProcess::errorOccurred, this, &ApproxPolyDPNode::processError);
 }
 
 ApproxPolyDPNode::~ApproxPolyDPNode()
@@ -752,7 +752,7 @@ void ApproxPolyDPNode::processFinished(int exitCode, QProcess::ExitStatus exitSt
     }
     if (exitStatus != QProcess::NormalExit || exitCode != 0) {
         status_->setText(QStringLiteral("Python 多边形近似失败：%1")
-                             .arg(QString::fromLocal8Bit(error)));
+                             .arg(QString::fromUtf8(error)));
         invalidateOutput();
         return;
     }

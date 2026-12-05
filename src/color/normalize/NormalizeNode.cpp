@@ -25,7 +25,7 @@ NormalizeNode::NormalizeNode()
     preview_ = new QLabel(QStringLiteral("等待图像"), widget_);
     preview_->setAlignment(Qt::AlignCenter);
     preview_->setFixedSize(240, 160);
-    preview_->setStyleSheet(QStringLiteral("QLabel { background:#172027; color:#d9e0e4; }"));
+    preview_->setStyleSheet(QStringLiteral("QLabel { background:#F2F4F8; color:#6E7482; border: 1px solid rgba(15,23,42,18); border-radius:8px; }"));
     status_ = new QLabel(QStringLiteral("等待图像"), widget_);
     status_->setWordWrap(true);
     auto *layout = new QVBoxLayout(widget_);
@@ -37,12 +37,10 @@ NormalizeNode::NormalizeNode()
     auto *parameters = new QFormLayout(propertyWidget_);
     alpha_ = new QDoubleSpinBox(propertyWidget_);
     beta_ = new QDoubleSpinBox(propertyWidget_);
-    alpha_->setRange(std::numeric_limits<double>::lowest(),
-                     std::numeric_limits<double>::max());
-    beta_->setRange(std::numeric_limits<double>::lowest(),
-                    std::numeric_limits<double>::max());
-    alpha_->setDecimals(6);
-    beta_->setDecimals(6);
+    alpha_->setRange(-1000000.0, 1000000.0);
+    beta_->setRange(-1000000.0, 1000000.0);
+    alpha_->setDecimals(3);
+    beta_->setDecimals(3);
     alpha_->setSingleStep(1.0);
     beta_->setSingleStep(1.0);
     alpha_->setValue(0.0);
@@ -59,12 +57,12 @@ NormalizeNode::NormalizeNode()
                      qOverload<double>(&QDoubleSpinBox::valueChanged),
                      this,
                      [this] { requestProcessing(); });
-    QObject::connect(&process_, &QProcess::started, this, [this] {
+    QObject::connect(&process_, &PythonWorkerProcess::started, this, [this] {
         process_.write(runningRequest_);
         process_.closeWriteChannel();
     });
-    QObject::connect(&process_, &QProcess::finished, this, &NormalizeNode::processFinished);
-    QObject::connect(&process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+    QObject::connect(&process_, &PythonWorkerProcess::finished, this, &NormalizeNode::processFinished);
+    QObject::connect(&process_, &PythonWorkerProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) {
             status_->setText(QStringLiteral("无法启动配置的 Python 解释器"));
         }

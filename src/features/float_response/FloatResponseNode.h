@@ -5,7 +5,7 @@
 #include <QImage>
 #include <QJsonObject>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 
 class QComboBox;
 class QDoubleSpinBox;
@@ -61,7 +61,7 @@ private:
     QImage input_;
     QImage preview_;
     QJsonObject response_;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QByteArray pendingRequest_;
     QByteArray runningRequest_;
     bool superseded_ = false;

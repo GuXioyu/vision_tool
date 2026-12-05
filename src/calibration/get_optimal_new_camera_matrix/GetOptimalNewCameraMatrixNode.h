@@ -4,7 +4,7 @@
 
 #include <QImage>
 #include <QPointer>
-#include <QProcess>
+#include "PythonProcessEnvironment.h"
 #include <QVector>
 
 class QDoubleSpinBox;
@@ -53,7 +53,7 @@ private:
     QPointer<QWidget> propertyWidget_;
     QLabel *status_ = nullptr;
     QDoubleSpinBox *alpha_ = nullptr;
-    QProcess process_;
+    PythonWorkerProcess process_;
     QImage sourceImage_;
     QVector<double> cameraMatrix_;
     QVector<double> distortionCoefficients_;
